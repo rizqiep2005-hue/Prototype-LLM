@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prototype-LLM</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Prototype-LLM</h1>
+      <form id="budget-form">
+
+        <label>Budget (Rp)
+          <input id="budget" type="number" placeholder="500000" />
+        </label>
+
+        <button type="submit">Simpan</button>
+        <span id="budget-status"></span>
+
+      </form>
+    </header>
+
+    <section id="messages"></section>
+
+    <form id="chat-form">
+      <input id="chat-input" type="text" placeholder="Tulis pertanyaan..." autocomplete="off" />
+      <button type="submit">Kirim</button>
+    </form>
+
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
