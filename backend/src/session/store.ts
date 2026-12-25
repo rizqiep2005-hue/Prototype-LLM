@@ -1,7 +1,14 @@
+export interface PendingApproval {
+    callId: string;
+    toolName: string;
+    args: any;
+}
+
 export interface Session {
     budget? : number;
     province? : string;
     preferences: string[];
+    pending?: PendingApproval;
 }
 
 const sessions = new Map<string, Session>();
@@ -9,7 +16,7 @@ const sessions = new Map<string, Session>();
 export function getSession(id: string): Session {
     let session = sessions.get(id);
     if (!session) {
-        session = { preferences: [] };
+        session = { preferences: []};
         sessions.set(id, session);
     }
     return session;
@@ -26,4 +33,9 @@ export function setBudget(id: string, amount: number) : void {
 export function getBudgetLimit(id: string): number | undefined {
   const session = getSession(id);
   return session.budget;
+}
+
+export function setPending(id: string, pending: PendingApproval | undefined): void {
+    const session = getSession(id);
+    session.pending = pending;
 }

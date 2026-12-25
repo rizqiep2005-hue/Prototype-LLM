@@ -20,11 +20,24 @@ export interface CostResult {
 }
 
 export function calculateEstimatedCost(items: BasketItem[], province: string): CostResult {
+   if (typeof province !== "string" || !province.trim()) {
+       throw new Error("Provinsi wajib diisi");
+   }
+
    const lines : CostLine[] = [];
    const notFound: string [] = [];
    let total = 0;
 
    for (const item of items) {
+    if (!item || typeof item.commodity !== "string" || !item.commodity.trim()) {
+        throw new Error("Setiap item wajib memiliki nama komoditas");
+    }
+
+    const quantity = Number(item.quantity);
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+        throw new Error(`Jumlah untuk ${item.commodity} harus angka lebih dari 0`);
+    }
+
     const found = getLatestPrice(item.commodity, province)
 
     if (found === undefined) {
@@ -33,11 +46,11 @@ export function calculateEstimatedCost(items: BasketItem[], province: string): C
     }
 
 
-    const subEstimatedCost = found.price * item.quantity;
+    const subEstimatedCost = found.price * quantity;
    
     lines.push({
         commodity: item.commodity,
-        quantity: item.quantity,
+        quantity,
         unitPrice: found.price,
         subtotal: subEstimatedCost,
         priceDate: found.date,

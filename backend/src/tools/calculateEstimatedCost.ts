@@ -32,10 +32,22 @@ export const calculateEstimatedCostTool: Tool = {
      },
      needsApproval: false,
      handler: (args, ctx) => {
+        if (!args || typeof args !== "object") {
+            return { error: "Argumen tidak valid" };
+        }
+        if (typeof args.province !== "string" || !args.province.trim()) {
+            return { error: "province wajib berupa teks yang tidak kosong" };
+        }
         if (!Array.isArray(args.items) || args.items.length === 0){
             return { error : "items harus berupa daftar belanja yang tidak kosong"};
         }
-      const cost = calculateEstimatedCost(args.items, args.province);
+
+      let cost;
+      try {
+        cost = calculateEstimatedCost(args.items, args.province);
+      } catch (error) {
+        return { error: (error as Error).message };
+      }
       const budget = getBudgetLimit(ctx.conversationId);
 
       if(budget === undefined){

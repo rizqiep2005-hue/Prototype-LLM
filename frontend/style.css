@@ -62,3 +62,16 @@ h1 { margin: 0 0 8px;
 #chat-input { 
     flex: 1; 
     padding: 8px; }
+
+.msg.approval { 
+    background: #fff8e1; 
+    border: 1px solid #f0d98a;
+    max-width: 80%; }
+
+.msg.approval p {
+    margin: 0 0 8px; }
+    
+.msg.approval button { 
+    margin-right: 8px; 
+    padding: 6px 12px; 
+    cursor: pointer; }

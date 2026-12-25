@@ -4,14 +4,12 @@ import { setBudget, getBudgetLimit} from "../session/store";
 export const sessionRouter = Router();
 
 sessionRouter.post("/session", (req, res)=> {
-    const { conversationId, budget } = req.body;
+    const { conversationId, budget } = req.body ?? {};
 
-
-    if(!conversationId) {
-        res.status(400).json({ error: "conversationId must be fill!"})
+    if( typeof conversationId !== "string" || !conversationId.trim() || typeof budget !== "number") {
+        res.status(400).json({ error: "conversationId dan budget wajib diisi"})
         return;
     }
-
 
     try {
         setBudget(conversationId, Number(budget));

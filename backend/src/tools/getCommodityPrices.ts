@@ -4,7 +4,7 @@ import type { Tool } from "./types";
 export const getCommodityPricesTool: Tool = {
     name : "get_commodity_prices",
     description :
-    "Ambil harga terbaru dari satu komiditas di satu provins dari data harga historis.",
+    "Ambil harga terbaru dari satu komoditas di satu provinsi dari data harga historis.",
     parameters: {
       type: "object",
       properties : {
@@ -16,6 +16,16 @@ export const getCommodityPricesTool: Tool = {
   },
   needsApproval: false,
   handler: (args) => {
+    if (!args || typeof args !== "object") {
+        return { error: "Argumen tidak valid" };
+    }
+    if (typeof args.commodity !== "string" || !args.commodity.trim()) {
+        return { error: "commodity wajib berupa teks yang tidak kosong" };
+    }
+    if (typeof args.province !== "string" || !args.province.trim()) {
+        return { error: "province wajib berupa teks yang tidak kosong" };
+    }
+
     const found = getLatestPrice(args.commodity, args.province);
     if(found === undefined)
         return  {found: false, availableCommodities: listCommodities()

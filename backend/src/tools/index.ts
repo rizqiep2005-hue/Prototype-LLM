@@ -1,9 +1,10 @@
 import { getBudgetLimitTool } from "./getBudgetLimit";
 import { getCommodityPricesTool } from "./getCommodityPrices";
 import { calculateEstimatedCostTool } from "./calculateEstimatedCost";
+import { forecastPricesTool } from "./forecastPrices";
 
 
-export const tools = [getCommodityPricesTool, calculateEstimatedCostTool, getBudgetLimitTool];
+export const tools = [getCommodityPricesTool, calculateEstimatedCostTool, getBudgetLimitTool, forecastPricesTool];
 
 export const toolMap = new Map(tools.map((tool) => [tool.name, tool]));
 

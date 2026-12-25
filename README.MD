@@ -8,10 +8,9 @@ Backend: TypeScript, Node.js, Express. LLM dipanggil lewat API yang kompatibel d
 | Fitur | Status |
 |---|---|
 | Tool calling (harga, estimasi biaya, anggaran) | Selesai |
-| Task decomposition (planner) | Belum |
-| Human in the loop (persetujuan rencana) | Belum |
-| Interactive checklist | Belum |
-| Forecast dengan Prophet untuk prediksi harga| Belum |
+| Task decomposition (subtask LLM) | Selesai |
+| Human in the loop (persetujuan user) | Selesai |
+| Forecast dengan Prophet untuk prediksi harga| Selesai (butuh layanan forecast eksternal) | 
 
 ## Cara kerja singkat
 
@@ -21,14 +20,16 @@ Semua angka (harga, total, perbandingan anggaran) dihitung kode backend, bukan o
 ## Menjalankan
 
 1. `npm install`
-2. Salin `.env.example` menjadi `.env`, lalu isi API key dan nama model.
+2. Salin `.env.example` menjadi `.env`, lalu isi `LLM_BASE_URL`, API key, nama model, dan `FORECAST_API_URL`.
 3. `npm run dev`
 4. Buka http://localhost:3000
+5. Buka uvicorn main:app --reload --port 8000 di terminal lain
 
 ## Endpoint
 
 - `POST /session` : `{ conversationId, budget }`
-- `POST /chat` : `{ conversationId, message }` -> `{ reply }`
+- `POST /chat` : `{ conversationId, message }` -> `{ status, reply }` atau `{ status: "awaiting_approval", approval }`
+- `POST /approve` : `{ conversationId, approved }` -> `{ status, reply }` atau `{ status: "awaiting_approval", approval }`
 
 ## Struktur
 
