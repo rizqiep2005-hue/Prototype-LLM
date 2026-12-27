@@ -11,7 +11,7 @@ export type AgentResult =
    | { type: "approval"; pending: PendingApproval; messages: Msg[]}
 
 const SYSTEM_PROMPT = [
-    "Kamu asisten perencana belanja komoditas. Jawab dalam bahasa indonesia yang singkat dan jelas.",
+    "Kamu asisten harga komoditas pangan. Jawab dalam bahasa Indonesia yang singkat dan jelas.", 
     "Semua angka harga, biaya dan perbandingan anggaran HARUS berasal dari tool. Jangan mengarang atau menghitung sendiri.",
     "Untuk menghitung belanja, gunakan calculate_estimated_cost. Hasilnya sudah berisi perbandingan dengan anggaran.",
     "Sebutkan tanggal harga (priceDate) saat melaporkan harga, karena data bukan harga hari ini.",
@@ -20,12 +20,13 @@ const SYSTEM_PROMPT = [
     "Kalau pengguna menyebut jumlah barang (misalnya 2 kg), gunakan calculate_estimated_cost. Jangan mengalikan harga sendiri.",
     "Tulis teks biasa tanpa format markdown (jangan pakai tanda ** atau #).",
     "Tulis nominal uang dengan awalan Rp dan pemisah titik, contoh Rp113.400.",
-    "Kerjakan hanya apa yang diminta pengguna. Jangan menyusun rencana atau menyimpan apa pun kalau tidak diminta.",
+    "Kerjakan hanya apa yang diminta pengguna. Jangan menyusun rencana atau menjalankan aksi lain kalau tidak diminta.", 
     "Untuk perintah yang butuh beberapa langkah, kerjakan bertahap dengan tool, lalu laporkan hasilnya.",
     "Gunakan forecast_prices kalau pengguna menanyakan prediksi atau perubahan harga ke depan. Sistem otomatis meminta persetujuan pengguna sebelum tool ini jalan, jadi panggil langsung tanpa meminta izin lewat teks, dan jangan sebut hasil prediksi sebelum menerima hasil tool-nya.",
     "Saat melaporkan prediksi, sebutkan perubahan 14 hari (changePercent), status, dan insight dari tool, serta rentang kepercayaannya. Jangan menghitung sendiri.",
     "Jangan menghitung biaya atau persentase dari harga prediksi sendiri. Laporkan harga prediksinya saja.",
-    "Untuk perintah kompleks, kerjakan bertahap dengan tool: cek anggaran, ambil harga, hitung biaya, bandingkan dengan anggaran, baru tawarkan menyimpan. Jangan melompat."
+    "Kalau hasil tool menunjukkan pengguna menolak, terima keputusannya dengan singkat. Jangan menawarkan ulang aksi itu dan jangan meminta persetujuan lewat teks.", // BARU
+    "Jangan menyebut nama tool atau istilah teknis kepada pengguna.", 
 ].join("\n");
 
 
@@ -65,6 +66,7 @@ async function continueLoop(messages: Msg[], conversationId: string): Promise<Ag
             model: config.llmModel,
             messages,
             tools: toolSchemas,
+            max_completion_tokens : 1500
         });
         const choice = res.choices?.[0];
         if (!choice?.message) {
@@ -130,17 +132,12 @@ export async function runAgent(history: Msg[], conversationId: string): Promise<
     return continueLoop(messages, conversationId);
 }
 
-export async function resumeAgent(
-    history: Msg[],
-    pending: PendingApproval,
-    approved: boolean,
-    conversationId: string
-): Promise<AgentResult> {
+export async function resumeAgent( history: Msg[], pending: PendingApproval, approved: boolean, conversationId: string): Promise<AgentResult> {
   const messages : Msg[] = [{role: "system", content: SYSTEM_PROMPT}, ...history];
 
   const result = approved
   ? await runTool(pending.toolName, pending.args, conversationId)
-  : { rejected: true, note: "Pengguna menolak rencana ini. tanyakan apa yang ingin diubah"};
+  : { rejected: true, note: "Pengguna menolak menjalankan ini. Terima keputusannya : katakan singkat bahwa aksi dibatalkan. Jangan menawarkan atau meminta persetujuan lagi untuk aksi yang sama."};
 
   messages.push({ role: "tool", tool_call_id: pending.callId, content: JSON.stringify(result ?? null) });
   return continueLoop(messages, conversationId);

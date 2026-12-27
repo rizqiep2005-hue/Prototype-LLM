@@ -2,6 +2,7 @@ import { Router } from "express";
 import type OpenAI from "openai";
 import { runAgent, resumeAgent, type AgentResult } from "../agent/loop";
 import { getSession, setPending, type PendingApproval } from "../session/store";
+import { chatLimiter } from "../middleware/limits";
 
 type Msg = OpenAI.Chat.ChatCompletionMessageParam;
 
@@ -57,10 +58,13 @@ function toResponse(result : AgentResult, conversationId: string) {
  return { status: "reply", reply: result.reply };
 }
 
-chatRouter.post("/chat", async (req, res) => {
+chatRouter.post("/chat", chatLimiter, async (req, res) => {
     const { conversationId, message } = req.body ?? {};
     if (typeof conversationId !== "string" || !conversationId.trim() || typeof message !== "string" || !message.trim()){
         return res.status(400).json({error: "conversationId dan message wajib diisi"});
+    }
+    if (message.length > 500){
+      return res.status(400).json({ error: "pesan terlalu panjang (maksimal 500 karakter)"})
     }
 
     await enqueue(conversationId, async () => {
@@ -90,7 +94,7 @@ chatRouter.post("/chat", async (req, res) => {
     });
 });
 
-chatRouter.post("/approve", async (req, res) => {
+chatRouter.post("/approve", chatLimiter, async (req, res) => {
   const { conversationId, approved } = req.body ?? {};
   if (typeof conversationId !== "string" || !conversationId.trim() || typeof approved !== "boolean") {
     return res.status(400).json({ error: "conversationId dan approved (true/false) wajib diisi" });
