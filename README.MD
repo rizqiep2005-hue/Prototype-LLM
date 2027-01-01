@@ -24,6 +24,7 @@ Semua angka (harga, total, perbandingan anggaran) dihitung kode backend, bukan o
 3. `npm run dev`
 4. Buka http://localhost:3000
 5. Buka uvicorn main:app --reload --port 8000 di terminal lain
+6. Dokumentasi API: http://localhost:3000/docs. dengan SWAGGER
 
 ## Endpoint
 
